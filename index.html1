@@ -1,0 +1,135 @@
+// في نهاية ملف index.html قبل </body>
+<script>
+// API functions
+const API_BASE = '/api';
+
+// إرسال نموذج التواصل
+async function submitContactForm(formData) {
+    try {
+        const response = await fetch(`${API_BASE}/contact/send`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        });
+
+        const result = await response.json();
+        return result;
+    } catch (error) {
+        console.error('Error sending message:', error);
+        return {
+            success: false,
+            message: 'حدث خطأ في الاتصال بالخادم'
+        };
+    }
+}
+
+// الحصول على بيانات السيرة الذاتية
+async function getCVData() {
+    try {
+        const response = await fetch(`${API_BASE}/cv-data`);
+        const result = await response.json();
+        return result;
+    } catch (error) {
+        console.error('Error fetching CV data:', error);
+        return null;
+    }
+}
+
+// تحديث عداد الزوار
+async function updateVisitorCount() {
+    try {
+        const response = await fetch(`${API_BASE}/visitors`);
+        const result = await response.json();
+        
+        if (result.success) {
+            // يمكنك عرض العداد في مكان مناسب في الموقع
+            console.log(`عدد الزوار: ${result.count}`);
+        }
+    } catch (error) {
+        console.error('Error updating visitor count:', error);
+    }
+}
+
+// معالجة إرسال النموذج
+document.addEventListener('DOMContentLoaded', function() {
+    const contactForm = document.getElementById('contactForm');
+    
+    if (contactForm) {
+        contactForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                subject: document.getElementById('subject').value,
+                message: document.getElementById('message').value
+            };
+            
+            // عرض تحميل
+            const submitBtn = contactForm.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'جاري الإرسال...';
+            submitBtn.disabled = true;
+            
+            try {
+                const result = await submitContactForm(formData);
+                
+                if (result.success) {
+                    alert(result.message);
+                    contactForm.reset();
+                } else {
+                    alert(result.message || 'حدث خطأ أثناء إرسال الرسالة');
+                }
+            } catch (error) {
+                alert('حدث خطأ غير متوقع');
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+    }
+    
+    // تحديث عداد الزوار عند تحميل الصفحة
+    updateVisitorCount();
+    
+    // تحميل بيانات السيرة الذاتية من API
+    loadCVData();
+});
+
+// تحميل البيانات من API
+async function loadCVData() {
+    const data = await getCVData();
+    if (data && data.success) {
+        // يمكنك استخدام هذه البيانات لتحديث الواجهة ديناميكياً
+        console.log('CV data loaded:', data.data);
+    }
+}
+
+// إضافة تأثيرات scroll متقدمة
+document.addEventListener('DOMContentLoaded', function() {
+    // تأثير fade-in للعناصر عند التمرير
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    // إضافة تأثيرات للعناصر
+    document.querySelectorAll('.skill-category, .certificate-card').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(el);
+    });
+});
+</script>
